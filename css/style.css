@@ -1,0 +1,24 @@
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 Inter,Arial,sans-serif;background:#fafaf6;color:#18353b}header{background:#11383b;color:white}.bar,main,footer{max-width:1040px;margin:auto;padding:0 32px}.bar{min-height:76px;display:flex;justify-content:space-between;align-items:center;gap:20px}.brand{font-size:23px;font-weight:800}.bar a{color:white;text-decoration:none}nav{display:flex;gap:20px}nav [aria-current]{border-bottom:3px solid #ffbb75}main{padding-top:48px;padding-bottom:40px}h1,h2,h3{line-height:1.13;letter-spacing:-.035em}h1{font:600 clamp(44px,7vw,78px)/1.04 Georgia,serif;margin:14px 0 20px;color:#11383b}h2{font-size:32px;margin:38px 0 15px}h3{font-size:23px}.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:12px;font-weight:bold;color:#316c67}.lead{max-width:740px;font-size:21px}.links{display:flex;align-items:center;gap:25px;flex-wrap:wrap}a{color:#00665d}.button{background:#10665c;color:white;text-decoration:none;padding:10px 18px;border-radius:6px}.metrics{display:flex;gap:8%;margin:32px 0;padding:20px 0;border-block:1px solid #b7c6c1}.metrics b{display:block;font:600 33px Georgia;color:#12625b}figure,article{background:white;border:1px solid #c9d7d1;border-radius:12px;padding:clamp(14px,3vw,30px);margin:25px 0}figure img{width:100%;height:auto}figure h2,figure h3,article h3{margin-top:0}figcaption{color:#365b58}details{border-bottom:1px solid #d2dcd5;padding:12px 0}summary,label{font-weight:650}summary{cursor:pointer;color:#14695f}pre{background:#eff5f1;padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}input,select{display:block;margin-top:6px;padding:8px 14px;font:inherit;border:1px solid #74968f;border-radius:4px;max-width:100%}.scroll{overflow:auto}.sample{max-height:300px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #dbe5df}th{background:#e6f0e9;position:sticky;top:0}.bars{height:170px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid #609087;margin:12px 0 48px}.bars div{background:#228a7e;position:relative;flex:1}.bars .peak{background:#bb512b}.bars span{position:absolute;top:100%;font-size:11px}.bars div:hover{background:#345b5f}footer{padding-block:24px;border-top:1px solid #c5d2cb}a:focus-visible,summary:focus-visible{outline:3px solid #d87932}@media(max-width:600px){main,.bar,footer{padding-inline:16px}.bar{align-items:flex-start;flex-direction:column;gap:5px;padding-block:12px}nav{gap:16px}main{padding-top:24px}.metrics{gap:14px;justify-content:space-between}.metrics b{font-size:25px}.metrics div{font-size:13px}}
+/* Transit map palette and typography */
+:root { --ink: #17233d; --paper: #f5f4ed; --signal: #bcfa51; --blue: #354ac1; }
+body { color: var(--ink); background: var(--paper); font-family: 'Helvetica Neue', Arial, sans-serif; }
+header { background: var(--ink); border-bottom: 4px solid var(--signal); }
+.brand { letter-spacing: -.06em; }
+.brand::before { content: ''; display: inline-block; width: 22px; height: 16px; margin-right: 10px; background: repeating-linear-gradient(115deg,var(--signal) 0 4px,transparent 4px 8px); }
+nav a { padding-block: 7px; }
+nav [aria-current] { border-color: var(--signal); }
+main { padding-top: clamp(35px,6vw,78px); }
+h1 { color: var(--ink); font-family: 'Helvetica Neue',Arial,sans-serif; font-weight: 780; letter-spacing: -.07em; max-width: 880px; }
+.eyebrow { color: var(--blue); }
+a, summary { color: #293ca3; }
+.button { color: white; background: var(--blue); border-radius: 30px; }
+.metrics { background: var(--ink); color: white; padding: clamp(15px,3vw,34px); border-radius: 14px; gap: 4%; justify-content: space-between; }
+.metrics b { color: var(--signal); font-family: inherit; font-weight: 750; }
+figure,article { border-color: #ccd0de; box-shadow: 0 5px 0 #e0e2da; }
+figcaption { border-left: 3px solid var(--blue); padding-left: 14px; color: var(--ink); }
+.compare { background: #e9ecfc; padding: 18px 24px; border-radius: 12px; }
+.compare input { width: 100%; margin: 16px 0; padding: 0; accent-color: var(--blue); }
+.compare p { margin-bottom: 0; }
+.bars div { background: var(--blue); transition: height .22s ease; }
+.bars .peak { background: #c25326; }
+@media (prefers-reduced-motion: reduce) { .bars div { transition: none; } }

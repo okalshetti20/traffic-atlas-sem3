@@ -49,3 +49,17 @@ for (const output of document.querySelectorAll('.query')) {
     output.querySelector('summary').textContent = output.open ? 'Hide query output' : 'Show query output';
   });
 }
+
+const hourSlider = document.querySelector('#hour');
+if (hourSlider) {
+  function compareHours() {
+    const hour = Number(hourSlider.value);
+    document.querySelector('#hour-label').textContent = String(hour).padStart(2, '0') + ':00';
+    const format = value => Math.round(value).toLocaleString();
+    document.querySelector('#comparison').textContent =
+      'Weekdays average ' + format(trafficData.profiles.Weekday[hour]) +
+      ' vehicles at this hour. Weekends average ' + format(trafficData.profiles.Weekend[hour]) + '.';
+  }
+  hourSlider.addEventListener('input', compareHours);
+  compareHours();
+}

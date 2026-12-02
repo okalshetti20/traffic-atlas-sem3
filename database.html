@@ -1,10 +1,197 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Database · Traffic Atlas</title><link rel="stylesheet" href="assets/style.css"><script defer src="assets/data.js"></script><script defer src="assets/app.js"></script></head><body><header><div class="bar"><a class="brand" href="index.html">Traffic Atlas</a><nav aria-label="Main"><a href="index.html" >Overview</a><a href="database.html" aria-current="page">Database</a><a href="analysis.html" >Analysis</a></nav></div></header><main><p class="eyebrow">MySQL · Relational design</p><h1>Inside the database</h1><p class="lead">One traffic count per local hour. One weather record per source row.</p><figure><h2>Entities and keys</h2><img src="assets/relationships.svg" alt="Weather record has a composite key of hour and sequence. Each record belongs to one traffic hour and one weather label."><figcaption>Participation is mandatory on both foreign keys. The schema allows a parent to have zero or more children.</figcaption></figure><h2>Normalisation</h2><details><summary>Starting relation and candidate keys</summary><p>An original CSV row has nine atomic values. Seventeen rows repeat all nine values, so even the full source tuple cannot identify each occurrence. Assign seq = 1, 2, … in original input order within each timestamp. The candidate key of the augmented relation is (observed_at, seq). Each part alone repeats.</p></details><details><summary>1NF · one value per field</summary><p>Store each weather report in its own row. The augmented flat relation is already in first normal form. Keep each distinct weather description in its original row and preserve repeated identical reports with separate sequence numbers.</p></details><details><summary>2NF · remove a partial dependency</summary><p>For this station, observed_at determines volume and holiday. Both depend on only part of the composite key. Split them into traffic_hour with observed_at as its primary key. Keep (observed_at, seq) as the weather_record key. Numeric weather readings sometimes differ within an hour and belong to the individual report.</p></details><details><summary>3NF · remove the transitive dependency</summary><p>In the source vocabulary, description determines category. Storing both on every weather report repeats the mapping. Move it to weather_label, choose label_id as the primary key and enforce UNIQUE(description). Both label_id and description are candidate keys of weather_label.</p></details><details><summary>BCNF and lossless reconstruction</summary><p>Under the stated dependencies, every nontrivial determinant in each final relation is a candidate key. Each weather record joins to exactly one hour and one label by a foreign key. The source_observations view reconstructs all nine columns and preserves the multiplicity of every original row. The import contains at least one record for each hour. Foreign keys alone do not enforce this reverse minimum on future inserts.</p></details><section><h2>Sample traffic hours</h2><p>Browse the first 150 recorded hours. Search a date or hour such as 2012-10-03 or 09:00.</p><label for="search">Filter sample records</label><input id="search" type="search" placeholder="YYYY-MM-DD or HH:MM"><p id="count" aria-live="polite"></p><div class="scroll sample"><table><thead><tr><th>Local timestamp</th><th>Vehicles/hour</th><th>Holiday</th></tr></thead><tbody id="rows"></tbody></table></div></section><h2>SQL queries and results</h2><article><h3>Dataset coverage</h3><pre>SELECT MIN(observed_at) AS first_hour, MAX(observed_at) AS last_hour, COUNT(*) AS recorded_hours
-FROM traffic_hour;</pre><details class="query"><summary>Show query output</summary><div class="scroll"><table><thead><tr><th scope="col">first_hour</th><th scope="col">last_hour</th><th scope="col">recorded_hours</th></tr></thead><tbody><tr><td>2012-10-02 09:00:00</td><td>2018-09-30 23:00:00</td><td>40575</td></tr></tbody></table></div></details></article><article><h3>Peak weekday hour</h3><pre>SELECT HOUR(observed_at) AS local_hour, ROUND(AVG(volume),2) AS mean_volume
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database · Traffic Atlas</title>
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/data.js">
+</script>
+<script defer src="js/app.js">
+</script>
+</head>
+<body>
+<header>
+<div class="bar">
+<a class="brand" href="index.html">Traffic Atlas</a>
+<nav aria-label="Main">
+<a href="index.html" >Overview</a>
+<a href="database.html" aria-current="page">Database</a>
+<a href="analysis.html" >Analysis</a>
+</nav>
+</div>
+</header>
+<main>
+<p class="eyebrow">MySQL · Relational design</p>
+<h1>Inside the database</h1>
+<p class="lead">One traffic count per local hour. One weather record per source row.</p>
+<figure>
+<h2>Entities and keys</h2>
+<img src="assets/relationships.svg" alt="Weather record has a composite key of hour and sequence. Each record belongs to one traffic hour and one weather label.">
+<figcaption>Participation is mandatory on both foreign keys. The schema allows a parent to have zero or more children.</figcaption>
+</figure>
+<h2>Normalisation</h2>
+<details>
+<summary>Starting relation and candidate keys</summary>
+<p>An original CSV row has nine atomic values. Seventeen rows repeat all nine values, so even the full source tuple cannot identify each occurrence. Assign seq = 1, 2, … in original input order within each timestamp. The candidate key of the augmented relation is (observed_at, seq). Each part alone repeats.</p>
+</details>
+<details>
+<summary>1NF · one value per field</summary>
+<p>Store each weather report in its own row. The augmented flat relation is already in first normal form. Keep each distinct weather description in its original row and preserve repeated identical reports with separate sequence numbers.</p>
+</details>
+<details>
+<summary>2NF · remove a partial dependency</summary>
+<p>For this station, observed_at determines volume and holiday. Both depend on only part of the composite key. Split them into traffic_hour with observed_at as its primary key. Keep (observed_at, seq) as the weather_record key. Numeric weather readings sometimes differ within an hour and belong to the individual report.</p>
+</details>
+<details>
+<summary>3NF · remove the transitive dependency</summary>
+<p>In the source vocabulary, description determines category. Storing both on every weather report repeats the mapping. Move it to weather_label, choose label_id as the primary key and enforce UNIQUE(description). Both label_id and description are candidate keys of weather_label.</p>
+</details>
+<details>
+<summary>BCNF and lossless reconstruction</summary>
+<p>Under the stated dependencies, every nontrivial determinant in each final relation is a candidate key. Each weather record joins to exactly one hour and one label by a foreign key. The source_observations view reconstructs all nine columns and preserves the multiplicity of every original row. The import contains at least one record for each hour. Foreign keys alone do not enforce this reverse minimum on future inserts.</p>
+</details>
+<section>
+<h2>Sample traffic hours</h2>
+<p>Browse the first 150 recorded hours. Search a date or hour such as 2012-10-03 or 09:00.</p>
+<label for="search">Filter sample records</label>
+<input id="search" type="search" placeholder="YYYY-MM-DD or HH:MM">
+<p id="count" aria-live="polite">
+</p>
+<div class="scroll sample">
+<table>
+<thead>
+<tr>
+<th>Local timestamp</th>
+<th>Vehicles/hour</th>
+<th>Holiday</th>
+</tr>
+</thead>
+<tbody id="rows">
+</tbody>
+</table>
+</div>
+</section>
+<h2>SQL queries and results</h2>
+<article>
+<h3>Dataset coverage</h3>
+<pre>SELECT MIN(observed_at) AS first_hour, MAX(observed_at) AS last_hour, COUNT(*) AS recorded_hours
+FROM traffic_hour;</pre>
+<details class="query">
+<summary>Show query output</summary>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th scope="col">first_hour</th>
+<th scope="col">last_hour</th>
+<th scope="col">recorded_hours</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2012-10-02 09:00:00</td>
+<td>2018-09-30 23:00:00</td>
+<td>40575</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</article>
+<article>
+<h3>Peak weekday hour</h3>
+<pre>SELECT HOUR(observed_at) AS local_hour, ROUND(AVG(volume),2) AS mean_volume
 FROM traffic_hour WHERE WEEKDAY(observed_at) &lt; 5
-GROUP BY HOUR(observed_at) ORDER BY AVG(volume) DESC, local_hour LIMIT 1;</pre><details class="query"><summary>Show query output</summary><div class="scroll"><table><thead><tr><th scope="col">local_hour</th><th scope="col">mean_volume</th></tr></thead><tbody><tr><td>16</td><td>6240.88</td></tr></tbody></table></div></details></article><article><h3>Peak weekend hour</h3><pre>SELECT HOUR(observed_at) AS local_hour, ROUND(AVG(volume),2) AS mean_volume
+GROUP BY HOUR(observed_at) ORDER BY AVG(volume) DESC, local_hour LIMIT 1;</pre>
+<details class="query">
+<summary>Show query output</summary>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th scope="col">local_hour</th>
+<th scope="col">mean_volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>6240.88</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</article>
+<article>
+<h3>Peak weekend hour</h3>
+<pre>SELECT HOUR(observed_at) AS local_hour, ROUND(AVG(volume),2) AS mean_volume
 FROM traffic_hour WHERE WEEKDAY(observed_at) &gt;= 5
-GROUP BY HOUR(observed_at) ORDER BY AVG(volume) DESC, local_hour LIMIT 1;</pre><details class="query"><summary>Show query output</summary><div class="scroll"><table><thead><tr><th scope="col">local_hour</th><th scope="col">mean_volume</th></tr></thead><tbody><tr><td>13</td><td>4407.61</td></tr></tbody></table></div></details></article><article><h3>Five busiest hours</h3><pre>SELECT observed_at, volume FROM traffic_hour
-ORDER BY volume DESC, observed_at LIMIT 5;</pre><details class="query"><summary>Show query output</summary><div class="scroll"><table><thead><tr><th scope="col">observed_at</th><th scope="col">volume</th></tr></thead><tbody><tr><td>2017-03-09 16:00:00</td><td>7280</td></tr><tr><td>2016-04-21 07:00:00</td><td>7260</td></tr><tr><td>2016-04-22 07:00:00</td><td>7241</td></tr><tr><td>2013-04-30 07:00:00</td><td>7217</td></tr><tr><td>2018-04-12 16:00:00</td><td>7213</td></tr></tbody></table></div></details></article><article><h3>Weekday weather at 09:00</h3><pre>WITH flags AS (
+GROUP BY HOUR(observed_at) ORDER BY AVG(volume) DESC, local_hour LIMIT 1;</pre>
+<details class="query">
+<summary>Show query output</summary>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th scope="col">local_hour</th>
+<th scope="col">mean_volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13</td>
+<td>4407.61</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</article>
+<article>
+<h3>Five busiest hours</h3>
+<pre>SELECT observed_at, volume FROM traffic_hour
+ORDER BY volume DESC, observed_at LIMIT 5;</pre>
+<details class="query">
+<summary>Show query output</summary>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th scope="col">observed_at</th>
+<th scope="col">volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2017-03-09 16:00:00</td>
+<td>7280</td>
+</tr>
+<tr>
+<td>2016-04-21 07:00:00</td>
+<td>7260</td>
+</tr>
+<tr>
+<td>2016-04-22 07:00:00</td>
+<td>7241</td>
+</tr>
+<tr>
+<td>2013-04-30 07:00:00</td>
+<td>7217</td>
+</tr>
+<tr>
+<td>2018-04-12 16:00:00</td>
+<td>7213</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</article>
+<article>
+<h3>Weekday weather at 09:00</h3>
+<pre>WITH flags AS (
   SELECT r.observed_at, MAX(CASE WHEN l.category IN
     (&#x27;Rain&#x27;,&#x27;Drizzle&#x27;,&#x27;Snow&#x27;,&#x27;Thunderstorm&#x27;) THEN 1 ELSE 0 END) AS wet
   FROM weather_record r JOIN weather_label l ON l.label_id = r.label_id
@@ -13,4 +200,60 @@ ORDER BY volume DESC, observed_at LIMIT 5;</pre><details class="query"><summary>
 SELECT f.wet, COUNT(*) AS hours, ROUND(AVG(h.volume),2) AS mean_volume
 FROM flags f JOIN traffic_hour h ON h.observed_at = f.observed_at
 WHERE WEEKDAY(h.observed_at) &lt; 5 AND HOUR(h.observed_at) = 9
-GROUP BY f.wet ORDER BY f.wet;</pre><details class="query"><summary>Show query output</summary><div class="scroll"><table><thead><tr><th scope="col">wet</th><th scope="col">hours</th><th scope="col">mean_volume</th></tr></thead><tbody><tr><td>0</td><td>904</td><td>4920.96</td></tr><tr><td>1</td><td>266</td><td>4831.41</td></tr></tbody></table></div></details></article><article><h3>Check the complete import</h3><pre>SELECT COUNT(*) AS reconstructed_rows FROM source_observations;</pre><details class="query"><summary>Show query output</summary><div class="scroll"><table><thead><tr><th scope="col">reconstructed_rows</th></tr></thead><tbody><tr><td>48204</td></tr></tbody></table></div></details></article><p><a href="db/schema.sql">Schema SQL</a> · <a href="db/data.sql">Complete data SQL</a> · <a href="db/queries.sql">Demonstration queries</a></p></main><footer>Station 301 · Westbound I-94 &nbsp; / &nbsp; <a href="https://doi.org/10.24432/C5X60B">Hogue, UCI · CC BY 4.0</a></footer></body></html>
+GROUP BY f.wet ORDER BY f.wet;</pre>
+<details class="query">
+<summary>Show query output</summary>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th scope="col">wet</th>
+<th scope="col">hours</th>
+<th scope="col">mean_volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>904</td>
+<td>4920.96</td>
+</tr>
+<tr>
+<td>1</td>
+<td>266</td>
+<td>4831.41</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</article>
+<article>
+<h3>Check the complete import</h3>
+<pre>SELECT COUNT(*) AS reconstructed_rows FROM source_observations;</pre>
+<details class="query">
+<summary>Show query output</summary>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th scope="col">reconstructed_rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48204</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</article>
+<p>
+<a href="db/schema.sql">Schema SQL</a> · <a href="db/data.sql">Complete data SQL</a> · <a href="db/queries.sql">Demonstration queries</a>
+</p>
+</main>
+<footer>Station 301 · Westbound I-94 &nbsp; / &nbsp; <a href="https://doi.org/10.24432/C5X60B">Hogue, UCI · CC BY 4.0</a>
+</footer>
+</body>
+</html>

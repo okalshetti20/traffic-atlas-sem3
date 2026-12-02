@@ -40,3 +40,6 @@ Run all cells in order. The notebook reads the bundled compressed CSV. The weekd
 ### Data attribution
 John Hogue (2019), Metro Interstate Traffic Volume, UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The source CSV is redistributed unchanged under a shorter filename. SQL tables, summaries and visualisations are derived from it.
 
+
+### Frontend layout
+The three HTML pages are in the repository root. Shared styles are in css/style.css. JavaScript interactions and data are in js/app.js and js/data.js. Chart images are in assets/charts and the ER diagram is in assets/relationships.svg. On Analysis, move the hour slider to compare weekday and weekend demand at the same time.
